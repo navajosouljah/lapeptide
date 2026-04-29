@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PepX. Documentation-driven supply infrastructure for licensed clinical practices.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root {
+    --primary: #0E2A47;
+    --primary-dark: #081A2D;
+    --secondary: #3F5C7A;
+    --accent: #B08A3E;
+    --accent-soft: rgba(176, 138, 62, 0.12);
+    --bg: #FAF8F3;
+    --surface: #FFFFFF;
+    --surface-tinted: #F3EFE7;
+    --text: #0E2A47;
+    --text-muted: #5C6B7A;
+    --border: #D9D2C2;
+    --border-soft: #E8E1D0;
+    --success: #2E6F4E;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --container: 1200px;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  /* ============ RESET ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top right, rgba(176, 138, 62, 0.04), transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(14, 42, 71, 0.03), transparent 60%);
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Subtle paper-grain noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.04 0 0 0 0 0.03 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ TYPE ============ */
+  h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; margin: 0; color: var(--primary); }
+  h1 { font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1.05; letter-spacing: -0.025em; font-weight: 500; }
+  h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.3; }
+  p { margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .eyebrow::after {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .mono { font-family: var(--mono); }
+
+  /* ============ LAYOUT ============ */
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============ NAV ============ */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(250, 248, 243, 0.85);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem var(--gutter);
+    max-width: var(--container);
+    margin: 0 auto;
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: var(--accent-soft);
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.25rem;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .nav-links a {
+    position: relative;
+    color: var(--text-muted);
+    transition: color 200ms ease;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 0;
+    height: 1px;
+    background: var(--primary);
+    transition: width 200ms ease;
+  }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 0.6rem 1.25rem;
+    background: var(--primary);
+    color: var(--bg) !important;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 2px;
+    transition: background 200ms ease;
+  }
+  .nav-cta:hover { background: var(--primary-dark); }
+  .nav-cta::after { display: none !important; }
+
+  @media (max-width: 768px) {
+    .nav-links { gap: 1.25rem; font-size: 0.85rem; }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    padding: clamp(3rem, 8vw, 6rem) 0 clamp(4rem, 10vw, 7rem);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+  .hero-copy h1 {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero-copy h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 32rem;
+    margin-bottom: 2rem;
+  }
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.5rem;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 500;
+    border: 1.5px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 200ms ease;
+    min-height: 48px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--bg);
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--primary); background: var(--surface); }
+  .btn .arrow { transition: transform 200ms ease; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  /* ============ COA STYLIZED CARD ============ */
+  .coa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0;
+    position: relative;
+    box-shadow:
+      0 1px 0 var(--border-soft),
+      0 12px 30px -20px rgba(14, 42, 71, 0.18);
+    overflow: hidden;
+    transform: rotate(-0.5deg);
+  }
+  .coa-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.04 0 0 0 0 0.03 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+  }
+  .coa-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: linear-gradient(180deg, rgba(243, 239, 231, 0.6), transparent);
+  }
+  .coa-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .coa-stamp {
+    width: 64px;
+    height: 64px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: var(--accent-soft);
+    text-align: center;
+    line-height: 1.1;
+    transform: rotate(-8deg);
+  }
+  .coa-stamp .stamp-num { font-size: 0.9rem; letter-spacing: 0; margin-top: 1px; font-weight: 600; }
+  .coa-body { padding: 1.5rem; }
+  .coa-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--border-soft);
+    font-size: 0.85rem;
+  }
+  .coa-row:last-of-type { border-bottom: none; }
+  .coa-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    align-self: center;
+  }
+  .coa-value {
+    font-family: var(--mono);
+    color: var(--primary);
+    font-weight: 500;
+    align-self: center;
+  }
+  .coa-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(46, 111, 78, 0.1);
+    color: var(--success);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-radius: 2px;
+  }
+  .coa-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+  }
+  .coa-divider {
+    margin: 1rem 0;
+    height: 1px;
+    background: var(--border-soft);
+    position: relative;
+  }
+  .coa-divider::before {
+    content: 'ANALYTICAL PANEL';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    padding: 0 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+  .coa-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-soft);
+    background: var(--surface-tinted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+  .coa-qr {
+    width: 56px;
+    height: 56px;
+    background:
+      linear-gradient(45deg, var(--primary) 25%, transparent 25%, transparent 75%, var(--primary) 75%) 0 0 / 8px 8px,
+      linear-gradient(45deg, var(--primary) 25%, transparent 25%, transparent 75%, var(--primary) 75%) 4px 4px / 8px 8px;
+    background-color: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: 2px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .coa-qr::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    background:
+      linear-gradient(45deg, var(--primary) 50%, transparent 50%) 0 0 / 6px 6px;
+    background-color: var(--surface);
+    opacity: 0.7;
+  }
+
+  /* ============ THE QUESTION ============ */
+  .question-section {
+    padding: clamp(4rem, 10vw, 8rem) 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .question-section .eyebrow { margin-bottom: 2rem; }
+  .question-line {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--primary);
+    font-style: italic;
+    font-weight: 400;
+    max-width: 18ch;
+  }
+  .question-line .accent {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .question-after {
+    margin-top: 2.5rem;
+    max-width: 36rem;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  /* ============ PILLARS ============ */
+  .pillars { padding: clamp(4rem, 8vw, 6rem) 0; }
+  .pillars-intro {
+    max-width: 42rem;
+    margin-bottom: 4rem;
+  }
+  .pillars-intro h2 { margin-top: 1.5rem; margin-bottom: 1rem; }
+  .pillars-intro p { color: var(--text-muted); font-size: 1.1rem; }
+
+  .pillar {
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: 3rem 0;
+    border-top: 1px solid var(--border);
+    align-items: start;
+  }
+  .pillar:last-of-type { border-bottom: 1px solid var(--border); }
+  @media (max-width: 900px) {
+    .pillar { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0; }
+  }
+  .pillar-num {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--accent);
+    line-height: 1;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .pillar-title h3 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+  .pillar-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+  }
+  .pillar-body { color: var(--text-muted); line-height: 1.7; }
+  .pillar-body p { margin-bottom: 0.85rem; }
+  .pillar-body strong { color: var(--primary); font-weight: 600; }
+
+  /* ============ REVERSE BENCHMARK ============ */
+  .benchmark {
+    padding: clamp(4rem, 8vw, 6rem) 0;
+    background: var(--surface-tinted);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .benchmark-intro { max-width: 42rem; margin-bottom: 3rem; }
+  .benchmark-intro h2 { margin-top: 1.5rem; margin-bottom: 1rem; }
+  .benchmark-intro p { color: var(--text-muted); font-size: 1.1rem; }
+  .benchmark-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .benchmark-row {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .benchmark-row:last-child { border-bottom: none; }
+  .benchmark-row.header {
+    background: var(--primary);
+    color: var(--bg);
+  }
+  .benchmark-cell {
+    padding: 1.5rem 1.75rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .benchmark-cell.them { color: var(--text-muted); border-right: 1px solid var(--border-soft); }
+  .benchmark-cell.us { color: var(--primary); font-weight: 500; border-left: 3px solid var(--accent); margin-left: -1px; background: rgba(176, 138, 62, 0.04); }
+  .benchmark-row.header .benchmark-cell {
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 500;
+    padding: 1rem 1.75rem;
+    border: none;
+    background: transparent;
+  }
+  @media (max-width: 700px) {
+    .benchmark-row { grid-template-columns: 1fr; }
+    .benchmark-cell.them { border-right: none; border-bottom: 1px solid var(--border-soft); }
+    .benchmark-cell.us { border-left: none; border-top: 3px solid var(--accent); margin-left: 0; }
+    .benchmark-row.header .benchmark-cell:first-child { border-bottom: 1px solid rgba(255,255,255,0.15); }
+  }
+  .benchmark-closer {
+    margin-top: 3rem;
+    padding-left: 1.5rem;
+    border-left: 3px solid var(--accent);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.4;
+    color: var(--primary);
+    max-width: 38rem;
+  }
+
+  /* ============ VERIFICATION WALKTHROUGH ============ */
+  .walkthrough { padding: clamp(4rem, 8vw, 6rem) 0; }
+  .walkthrough-intro { max-width: 42rem; margin-bottom: 4rem; }
+  .walkthrough-intro h2 { margin-top: 1.5rem; margin-bottom: 1rem; }
+  .walkthrough-intro p { color: var(--text-muted); font-size: 1.1rem; }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    position: relative;
+  }
+  @media (max-width: 850px) {
+    .steps { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+  .step {
+    padding: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    position: relative;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .step-num::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .step h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+  .step p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .step-glyph {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1.5rem;
+    color: var(--primary);
+    opacity: 0.7;
+  }
+  .step-glyph svg { width: 100%; height: 100%; }
+
+  /* ============ ANALYTICAL STANDARDS ============ */
+  .standards {
+    padding: clamp(4rem, 8vw, 6rem) 0;
+    background: var(--primary);
+    color: var(--bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .standards .eyebrow { color: var(--accent); }
+  .standards h2 { color: var(--bg); margin-top: 1.5rem; margin-bottom: 3rem; max-width: 28ch; }
+  .standards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    border-top: 1px solid rgba(250, 248, 243, 0.15);
+    padding-top: 3rem;
+  }
+  .stat {
+    border-left: 1px solid rgba(176, 138, 62, 0.4);
+    padding-left: 1.5rem;
+  }
+  .stat-value {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .stat-value .unit {
+    font-size: 0.55em;
+    color: rgba(176, 138, 62, 0.7);
+    margin-left: 0.25rem;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(250, 248, 243, 0.7);
+    margin-bottom: 0.5rem;
+  }
+  .stat-detail {
+    font-size: 0.9rem;
+    color: rgba(250, 248, 243, 0.85);
+    line-height: 1.5;
+  }
+
+  /* ============ WHO WE SERVE ============ */
+  .audience { padding: clamp(4rem, 8vw, 6rem) 0; border-bottom: 1px solid var(--border); }
+  .audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  @media (max-width: 800px) { .audience-grid { grid-template-columns: 1fr; } }
+  .audience-grid h2 { margin-top: 1.5rem; }
+  .audience-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .audience-list li {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 1.05rem;
+    color: var(--primary);
+  }
+  .audience-list .label { display: flex; align-items: center; gap: 1rem; }
+  .audience-list .num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+  .audience-list .arrow-mark {
+    color: var(--accent);
+    font-family: var(--mono);
+    transition: transform 200ms ease;
+  }
+  .audience-list li:hover .arrow-mark { transform: translateX(4px); }
+
+  /* ============ CREDIBILITY BAND ============ */
+  .credibility {
+    padding: clamp(4rem, 9vw, 7rem) 0;
+    background: var(--surface-tinted);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .credibility .eyebrow { justify-content: center; }
+  .credibility-line {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--primary);
+    font-weight: 400;
+    margin: 2rem auto 0;
+    max-width: 28ch;
+  }
+  .credibility-line em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .credibility-meta {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+  }
+  .credibility-meta span { display: flex; align-items: center; gap: 0.6rem; }
+  .credibility-meta span::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* ============ CTA BAND ============ */
+  .cta-band {
+    padding: clamp(5rem, 10vw, 8rem) 0;
+    background: var(--primary);
+    color: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(176, 138, 62, 0.1), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-band .eyebrow { color: var(--accent); }
+  .cta-band h2 {
+    color: var(--bg);
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    max-width: 22ch;
+  }
+  .cta-sub { color: rgba(250, 248, 243, 0.75); font-size: 1.1rem; margin-bottom: 3rem; max-width: 32rem; }
+  .cta-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .cta-actions .btn-primary {
+    background: var(--accent);
+    color: var(--primary);
+  }
+  .cta-actions .btn-primary:hover { background: #C49C4D; }
+  .cta-actions .btn-ghost {
+    color: var(--bg);
+    border-color: rgba(250, 248, 243, 0.3);
+  }
+  .cta-actions .btn-ghost:hover {
+    border-color: var(--bg);
+    background: rgba(250, 248, 243, 0.05);
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--primary-dark);
+    color: rgba(250, 248, 243, 0.7);
+    padding: clamp(3rem, 6vw, 5rem) 0 2rem;
+    font-size: 0.9rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(250, 248, 243, 0.1);
+  }
+  @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+  @media (max-width: 500px) { .footer-grid { grid-template-columns: 1fr; } }
+  footer h4 {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+  }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer li { margin-bottom: 0.6rem; }
+  footer a { color: rgba(250, 248, 243, 0.7); transition: color 200ms ease; }
+  footer a:hover { color: var(--bg); }
+  .footer-brand .logo { color: var(--bg); margin-bottom: 1rem; }
+  .footer-brand p {
+    line-height: 1.6;
+    color: rgba(250, 248, 243, 0.6);
+    max-width: 28rem;
+  }
+  .footer-legal {
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(250, 248, 243, 0.5);
+  }
+  .footer-disclaimer {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    background: rgba(250, 248, 243, 0.04);
+    border-left: 2px solid var(--accent);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1.7;
+    color: rgba(250, 248, 243, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ============ ANIMATIONS ============ */
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .fade-in.delay-1 { animation-delay: 100ms; }
+    .fade-in.delay-2 { animation-delay: 200ms; }
+    .fade-in.delay-3 { animation-delay: 300ms; }
+    .fade-in.delay-4 { animation-delay: 400ms; }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  /* Focus states */
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">PX</span>
+      PepX
+    </a>
+    <div class="nav-links">
+      <a href="#pillars">Pillars</a>
+      <a href="#benchmark">Approach</a>
+      <a href="#standards">Standards</a>
+      <a href="#contact" class="nav-cta">Request access</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy fade-in">
+        <span class="eyebrow">For licensed clinical practices</span>
+        <h1>Documentation-driven supply infrastructure for the practices already <em>doing the work</em>.</h1>
+        <p class="hero-sub">
+          Every vial. Every lot. Every analytical panel. On demand. PepX is the verification layer underneath regulated clinical services. Hormones, IV therapies, Botox, peptides. One supplier. One paper trail.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#contact">
+            Request wholesale access
+            <span class="arrow">&rarr;</span>
+          </a>
+          <a class="btn btn-ghost" href="#walkthrough">
+            See verification demo
+          </a>
+        </div>
+      </div>
+
+      <div class="coa-card fade-in delay-2" role="img" aria-label="Stylized Certificate of Analysis showing lot number, identity, purity, and verified status.">
+        <div class="coa-header">
+          <div>
+            <div class="coa-title">Certificate of Analysis</div>
+            <div style="font-family: var(--serif); font-size: 1.25rem; color: var(--primary); font-weight: 500; margin-top: 0.4rem;">Lot Verification Record</div>
+          </div>
+          <div class="coa-stamp">
+            Verified
+            <span class="stamp-num">Q3</span>
+          </div>
+        </div>
+
+        <div class="coa-body">
+          <div class="coa-row">
+            <div class="coa-label">Product</div>
+            <div class="coa-value">Testosterone Cypionate · 200mg/mL</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Lot ID</div>
+            <div class="coa-value">PX-04-26-A8132</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Source</div>
+            <div class="coa-value">503A · CA-Verified Facility</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Status</div>
+            <div class="coa-value">
+              <span class="coa-pill">Released</span>
+            </div>
+          </div>
+
+          <div class="coa-divider"></div>
+
+          <div class="coa-row">
+            <div class="coa-label">Identity</div>
+            <div class="coa-value">LC-MS · Confirmed</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Purity</div>
+            <div class="coa-value">99.2% (HPLC)</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Assay</div>
+            <div class="coa-value">99.0% of label</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Sterility</div>
+            <div class="coa-value">USP &lt;71&gt; · Pass</div>
+          </div>
+          <div class="coa-row">
+            <div class="coa-label">Endotoxin</div>
+            <div class="coa-value">&lt; 0.05 EU/mg</div>
+          </div>
+        </div>
+
+        <div class="coa-footer">
+          <div>
+            <div>Scan to verify lot</div>
+            <div style="margin-top: 0.4rem; opacity: 0.7;">pepx.com/v/PX-04-26-A8132</div>
+          </div>
+          <div class="coa-qr" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ THE QUESTION ============ -->
+<section class="question-section">
+  <div class="container">
+    <span class="eyebrow">The opening question</span>
+    <p class="question-line">
+      "Send me a copy of the CoA on your <span class="accent">last order</span>."
+    </p>
+    <p class="question-after">
+      Most clinic owners cannot. The vial in their refrigerator does not link back to a verified lot. The compounding partner is one phone call removed. The analytical panel, if it exists, sits in a folder somewhere. PepX makes that one question the entire conversation.
+    </p>
+  </div>
+</section>
+
+<!-- ============ PILLARS ============ -->
+<section class="pillars" id="pillars">
+  <div class="container">
+    <div class="pillars-intro">
+      <span class="eyebrow">The model</span>
+      <h2>Four pillars. Each one reinforces the others.</h2>
+      <p>PepX is built around a regulated-side core, with international upside and peptide credibility extending out from there.</p>
+    </div>
+
+    <article class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">
+        <span class="pillar-tag">Pillar 01</span>
+        <h3>Compliance-controlled clinical services</h3>
+      </div>
+      <div class="pillar-body">
+        <p>Start-to-finish setup and ongoing compliance support for med spas building hormone therapy, IV therapy, and Botox programs. The door-opener.</p>
+        <p>Standard compounded preparations sourced through PepX's verified 503A network. Onboarding captures medical license, EIN, and a wholesale supply agreement with explicit liability allocation. <strong>PepX warrants quality, sterility, and consistency. The prescribing clinician owns clinical decisions.</strong> Clean line.</p>
+      </div>
+    </article>
+
+    <article class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">
+        <span class="pillar-tag">Pillar 02</span>
+        <h3>Verified GMP-sourced wholesale supply</h3>
+      </div>
+      <div class="pillar-body">
+        <p>Direct sourcing from U.S. GMP-certified compounding facilities. We are qualifying a network of 15 candidate facilities in California and 20 in Arizona right now.</p>
+        <p>Every lot ships with a full analytical panel. Identity (LC-MS), purity (HPLC), assay, impurities, endotoxin, sterility. Every unit ships with a unique scannable verification code that resolves to the lot-specific Certificate of Analysis. <strong>This is not a marketing claim. It is the operational reality.</strong></p>
+      </div>
+    </article>
+
+    <article class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">
+        <span class="pillar-tag">Pillar 03</span>
+        <h3>Global API distribution</h3>
+      </div>
+      <div class="pillar-body">
+        <p>The upside lever. PepX exports peptide active pharmaceutical ingredients to international pharmaceutical manufacturers under EAR99 export classification. No U.S. export license required. The API gets formulated in a U.S. GMP facility and sold for research use.</p>
+        <p><strong>PepX ships analytical-grade APIs to pharmaceutical manufacturers globally.</strong> No U.S. competitor selling to clinics can claim the same thing. That single line repositions the brand from "another peptide supplier" to the supplier other suppliers wish they were.</p>
+      </div>
+    </article>
+
+    <article class="pillar">
+      <div class="pillar-num">04</div>
+      <div class="pillar-title">
+        <span class="pillar-tag">Pillar 04</span>
+        <h3>Peptides as the credibility tail</h3>
+      </div>
+      <div class="pillar-body">
+        <p>The metabolic peptide line is two product generations ahead of the consumer hormone-therapy brands. GLP-1, GLP-2, GLP-3, Tesamorelin, Cagrilinitide, Orforglipron.</p>
+        <p>PepX carries the peptide line as a quality halo and a portfolio extension for clinical accounts. Not the lead pitch. <strong>The clinic owner who buys testosterone from PepX next week buys retatrutide from PepX next year.</strong> That is LTV expansion the consumer brands cannot replicate. They are still selling year-old semaglutide.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ REVERSE BENCHMARK ============ -->
+<section class="benchmark" id="benchmark">
+  <div class="container">
+    <div class="benchmark-intro">
+      <span class="eyebrow">Reverse benchmarking</span>
+      <h2>Here is how we are different.</h2>
+      <p>We do not try to be better than competitors on the same dimensions. We identify what they all do the same way, and we attack the unguarded flank. PepX has six.</p>
+    </div>
+
+    <div class="benchmark-table">
+      <div class="benchmark-row header">
+        <div class="benchmark-cell">What they do</div>
+        <div class="benchmark-cell">What we do instead</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They sell one category. Hormones or peptides or Botox. Pick one.</div>
+        <div class="benchmark-cell us">We sell the full regulated stack through one verified supplier.</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They sell product. The clinic figures out compliance.</div>
+        <div class="benchmark-cell us">We sell product and we set up your compliance. Start to finish.</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They source domestically. End of story.</div>
+        <div class="benchmark-cell us">We ship APIs to pharmaceutical manufacturers globally under EAR99.</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They hide their compounders. You never know who made what.</div>
+        <div class="benchmark-cell us">We brag on our certifications. You see the standard. You verify the lot. That is enough.</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They market to consumers on Instagram.</div>
+        <div class="benchmark-cell us">We educate clinicians. Webinars. CoA training. Documentation that holds up to an attorney.</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-cell them">They put a founder on the cover.</div>
+        <div class="benchmark-cell us">We put the lab on the cover. Purity. Panels. Certifications. Every batch.</div>
+      </div>
+    </div>
+
+    <p class="benchmark-closer">
+      We are not asking them to compete with us. We are walking around them.
+    </p>
+  </div>
+</section>
+
+<!-- ============ VERIFICATION WALKTHROUGH ============ -->
+<section class="walkthrough" id="walkthrough">
+  <div class="container">
+    <div class="walkthrough-intro">
+      <span class="eyebrow">How verification works</span>
+      <h2>Three steps. Every vial. Every clinic.</h2>
+      <p>The verification system is the product. Here is what it looks like in practice.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">Step 01</div>
+        <div class="step-glyph" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="10" y="6" width="28" height="36" rx="2"/>
+            <line x1="16" y1="14" x2="32" y2="14"/>
+            <line x1="16" y1="20" x2="32" y2="20"/>
+            <line x1="16" y1="26" x2="32" y2="26"/>
+            <line x1="16" y1="32" x2="26" y2="32"/>
+          </svg>
+        </div>
+        <h3>Scan the lot.</h3>
+        <p>Every PepX unit ships with a unique scannable code on the label. One scan opens the lot record on your phone or desktop. No login, no account, no friction.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-num">Step 02</div>
+        <div class="step-glyph" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="6" y="10" width="36" height="28" rx="2"/>
+            <circle cx="24" cy="24" r="6"/>
+            <line x1="14" y1="16" x2="18" y2="16"/>
+            <line x1="14" y1="32" x2="18" y2="32"/>
+          </svg>
+        </div>
+        <h3>Pull the CoA.</h3>
+        <p>The full Certificate of Analysis loads instantly. Identity confirmation, purity, assay, impurity profile, endotoxin, sterility. Lab signature. Test date. Lot ID.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-num">Step 03</div>
+        <div class="step-glyph" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 24 L20 36 L40 12"/>
+            <circle cx="24" cy="24" r="20" stroke-dasharray="2 4"/>
+          </svg>
+        </div>
+        <h3>Show the trail.</h3>
+        <p>Every CoA is exportable. Send it to a patient. Send it to your attorney. Keep it on file for your state board. The audit trail is yours, not ours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALYTICAL STANDARDS ============ -->
+<section class="standards" id="standards">
+  <div class="container">
+    <span class="eyebrow">Analytical standards</span>
+    <h2>The numbers we put in writing.</h2>
+
+    <div class="standards-grid">
+      <div class="stat">
+        <div class="stat-label">Purity range</div>
+        <div class="stat-value">98.9<span class="unit">&ndash;</span>99.3<span class="unit">%</span></div>
+        <div class="stat-detail">HPLC analysis, every lot, third-party verified.</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Assay potency</div>
+        <div class="stat-value">98.7<span class="unit">&ndash;</span>99.2<span class="unit">%</span></div>
+        <div class="stat-detail">Of label claim. Documented per batch.</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Identity confirmation</div>
+        <div class="stat-value">LC<span class="unit">-</span>MS</div>
+        <div class="stat-detail">Mass-spec confirmation on every product, every lot.</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Sterility &amp; endotoxin</div>
+        <div class="stat-value">USP <span class="unit">&lt;71&gt;</span></div>
+        <div class="stat-detail">Sterility and endotoxin testing per USP standards.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUDIENCE ============ -->
+<section class="audience">
+  <div class="container">
+    <div class="audience-grid">
+      <div>
+        <span class="eyebrow">Who PepX serves</span>
+        <h2>Licensed clinical practices. That is the entire list.</h2>
+        <p style="color: var(--text-muted); margin-top: 1.25rem; font-size: 1.05rem; line-height: 1.65;">
+          Wholesale access requires a valid medical license, an EIN, and a signed wholesale supply agreement. We do not sell to consumers and we do not run a telehealth funnel. Ever.
+        </p>
+      </div>
+
+      <ul class="audience-list">
+        <li><span class="label"><span class="num">01</span> Med spas</span><span class="arrow-mark">&rarr;</span></li>
+        <li><span class="label"><span class="num">02</span> Hormone therapy clinics</span><span class="arrow-mark">&rarr;</span></li>
+        <li><span class="label"><span class="num">03</span> IV therapy practices</span><span class="arrow-mark">&rarr;</span></li>
+        <li><span class="label"><span class="num">04</span> Chiropractic and holistic practices</span><span class="arrow-mark">&rarr;</span></li>
+        <li><span class="label"><span class="num">05</span> Pharmaceutical manufacturers (international, research)</span><span class="arrow-mark">&rarr;</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CREDIBILITY BAND ============ -->
+<section class="credibility">
+  <div class="container">
+    <span class="eyebrow">The proof point</span>
+    <p class="credibility-line">
+      Globally shipping APIs <em>for research</em> to pharmaceutical manufacturers.
+    </p>
+    <div class="credibility-meta">
+      <span>EAR99 Classification</span>
+      <span>U.S. GMP Origin</span>
+      <span>Research-Use Only</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section class="cta-band" id="contact">
+  <div class="container">
+    <span class="eyebrow">Get started</span>
+    <h2>One question, two paths.</h2>
+    <p class="cta-sub">
+      If you are a licensed clinical practice ready to onboard, request access to the wholesale portal. If you want to see verification before you commit, schedule a demo.
+    </p>
+    <div class="cta-actions">
+      <a href="mailto:wholesale@pepx.com" class="btn btn-primary">
+        Request wholesale access
+        <span class="arrow">&rarr;</span>
+      </a>
+      <a href="mailto:demo@pepx.com" class="btn btn-ghost">
+        Schedule a verification demo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-mark">PX</span>
+          PepX
+        </div>
+        <p>
+          Documentation-driven supply infrastructure for licensed clinical practices. Every vial. Every lot. Every analytical panel. On demand.
+        </p>
+      </div>
+
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#pillars">The four pillars</a></li>
+          <li><a href="#benchmark">Reverse benchmark</a></li>
+          <li><a href="#walkthrough">Verification</a></li>
+          <li><a href="#standards">Standards</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Access</h4>
+        <ul>
+          <li><a href="#contact">Wholesale portal</a></li>
+          <li><a href="#contact">Verification demo</a></li>
+          <li><a href="mailto:partners@pepx.com">Partnerships</a></li>
+          <li><a href="mailto:export@pepx.com">International export</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:wholesale@pepx.com">wholesale@pepx.com</a></li>
+          <li><a href="mailto:demo@pepx.com">demo@pepx.com</a></li>
+          <li><a href="mailto:export@pepx.com">export@pepx.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      Products distributed by PepX are intended for licensed clinical use or for legitimate laboratory research and development. None of the compounded products supplied by PepX have been approved, cleared, or authorized by the U.S. Food and Drug Administration for any specific therapeutic claim. International API distribution is conducted under EAR99 export classification for research use only. PepX warrants product quality, sterility, and consistency. Clinical decisions remain the responsibility of the prescribing licensed practitioner.
+    </div>
+
+    <div class="footer-legal">
+      <span>© 2026 PepX. All rights reserved.</span>
+      <span>Confidential. Working draft. Pre-attorney review.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
